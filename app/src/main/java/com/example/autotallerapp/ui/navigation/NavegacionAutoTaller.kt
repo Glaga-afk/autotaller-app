@@ -34,6 +34,7 @@ import com.example.autotallerapp.ui.screens.indicadores.IndicadoresScreen
 
 import com.example.autotallerapp.ui.screens.cierre.InformeTecnicoScreen
 import com.example.autotallerapp.ui.screens.cierre.OrdenesPorCerrarScreen
+import com.example.autotallerapp.ui.screens.comprobante.ComprobanteScreen
 
 /** Clave con la que la camara devuelve la ruta de la foto a la pantalla de la orden. */
 private const val CLAVE_FOTO_CAPTURADA = "foto_capturada"
@@ -81,6 +82,10 @@ fun NavegacionAutoTaller(navController: NavHostController = rememberNavControlle
                 // HU08: una OST en reparacion se cierra registrando su informe tecnico
                 irACerrarOrden = { ordenId ->
                     navController.navigate(Rutas.rutaInformeTecnico(ordenId))
+                },
+                // HU10: comprobante PDF con QR de cualquier OST
+                irAComprobante = { ordenId ->
+                    navController.navigate(Rutas.rutaComprobante(ordenId))
                 }
             )
         }
@@ -266,6 +271,14 @@ fun NavegacionAutoTaller(navController: NavHostController = rememberNavControlle
                 volver = { navController.popBackStack() },
                 alFinalizar = { navController.popBackStack() }
             )
+        }
+
+        // Comprobante PDF con QR (HU10)
+        composable(
+            route = Rutas.COMPROBANTE,
+            arguments = listOf(navArgument("ordenId") { type = NavType.StringType })
+        ) {
+            ComprobanteScreen(volver = { navController.popBackStack() })
         }
 
         modulosPendientes(navController)

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +28,7 @@ fun ListaOrdenesScreen(
     volver: () -> Unit,
     irADetalleOrden: (String) -> Unit,
     irACerrarOrden: (String) -> Unit,
+    irAComprobante: (String) -> Unit,
     viewModel: ListaOrdenesViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsState()
@@ -146,14 +148,24 @@ fun ListaOrdenesScreen(
 
                                             Spacer(modifier = Modifier.height(12.dp))
 
+                                            // HU10: comprobante PDF con QR (todas las OST)
                                             // HU08: una OST en reparacion se cierra con su informe tecnico
                                             // (solucion, trabajo de cada tecnico y problema nuevo en la bitacora).
                                             // El cierre tambien libera a los tecnicos, como hacia "Marcar Atendida".
-                                            if (orden.estado == EstadoOrden.EN_REPARACION) {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.End
-                                                ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+                                            ) {
+                                                TextButton(onClick = { irAComprobante(orden.idLocal) }) {
+                                                    Icon(
+                                                        Icons.Outlined.QrCode2,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(6.dp))
+                                                    Text("Comprobante")
+                                                }
+                                                if (orden.estado == EstadoOrden.EN_REPARACION) {
                                                     OutlinedButton(
                                                         onClick = { irACerrarOrden(orden.idLocal) },
                                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
