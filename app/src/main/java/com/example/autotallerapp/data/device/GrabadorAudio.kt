@@ -23,7 +23,7 @@ class GrabadorAudio @Inject constructor(
     private var archivo: File? = null
     private var limiteAlcanzado = false
 
-    /** Empieza a grabar. Llama a [alAlcanzarLimite] si se llega a los 60 segundos. */
+
     fun iniciar(alAlcanzarLimite: () -> Unit) {
         cancelar()
         val destino = GestorArchivosOrden.crearArchivoCaptura(

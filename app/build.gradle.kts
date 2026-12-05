@@ -116,4 +116,9 @@ dependencies {
 
     // HU11: MPAndroidChart para gráficos de indicadores
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
+
+    // HU10: generar el codigo QR del comprobante
+    implementation("com.google.zxing:core:3.5.3")
+    // HU10: escaner de QR de Google (abre su propia camara, no pide permiso)
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }

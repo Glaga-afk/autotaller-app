@@ -34,6 +34,8 @@ import com.example.autotallerapp.ui.screens.indicadores.IndicadoresScreen
 
 import com.example.autotallerapp.ui.screens.cierre.InformeTecnicoScreen
 import com.example.autotallerapp.ui.screens.cierre.OrdenesPorCerrarScreen
+import com.example.autotallerapp.ui.screens.comprobante.ComprobanteScreen
+import com.example.autotallerapp.ui.screens.comprobante.EscanearOstScreen
 
 /** Clave con la que la camara devuelve la ruta de la foto a la pantalla de la orden. */
 private const val CLAVE_FOTO_CAPTURADA = "foto_capturada"
@@ -81,7 +83,12 @@ fun NavegacionAutoTaller(navController: NavHostController = rememberNavControlle
                 // HU08: una OST en reparacion se cierra registrando su informe tecnico
                 irACerrarOrden = { ordenId ->
                     navController.navigate(Rutas.rutaInformeTecnico(ordenId))
-                }
+                },
+                // HU10: comprobante PDF con QR de cualquier OST
+                irAComprobante = { ordenId ->
+                    navController.navigate(Rutas.rutaComprobante(ordenId))
+                },
+                irAEscanear = { navController.navigate(Rutas.ESCANEAR_OST) }
             )
         }
 
@@ -265,6 +272,26 @@ fun NavegacionAutoTaller(navController: NavHostController = rememberNavControlle
             InformeTecnicoScreen(
                 volver = { navController.popBackStack() },
                 alFinalizar = { navController.popBackStack() }
+            )
+        }
+
+        // Comprobante PDF con QR (HU10)
+        composable(
+            route = Rutas.COMPROBANTE,
+            arguments = listOf(navArgument("ordenId") { type = NavType.StringType })
+        ) {
+            ComprobanteScreen(volver = { navController.popBackStack() })
+        }
+
+        // Al leer el QR se abre el comprobante de esa OST y el escaner sale de la pila
+        composable(Rutas.ESCANEAR_OST) {
+            EscanearOstScreen(
+                volver = { navController.popBackStack() },
+                alEncontrar = { ordenId ->
+                    navController.navigate(Rutas.rutaComprobante(ordenId)) {
+                        popUpTo(Rutas.ESCANEAR_OST) { inclusive = true }
+                    }
+                }
             )
         }
 

@@ -53,4 +53,10 @@ object Rutas {
     const val INFORME_TECNICO = "informe_tecnico/{ordenId}"
 
     fun rutaInformeTecnico(ordenId: String) = "informe_tecnico/$ordenId"
+
+    // Comprobante PDF con QR (HU10)
+    const val COMPROBANTE = "comprobante/{ordenId}"
+
+    fun rutaComprobante(ordenId: String) = "comprobante/$ordenId"
+    const val ESCANEAR_OST = "escanear_ost"
 }

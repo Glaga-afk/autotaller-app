@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HU10: carpeta de la cache que se puede compartir (comprobantes PDF) -->
+<paths>
+    <cache-path name="comprobantes" path="comprobantes/" />
+</paths>

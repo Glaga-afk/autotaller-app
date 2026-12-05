@@ -45,4 +45,11 @@ interface OrdenRepository {
 
     /** Guarda en la OST que se aviso al cliente que su vehiculo esta listo. */
     suspend fun registrarAvisoCliente(idOrden: String, canal: CanalAviso): Resultado<Unit>
+
+    /**
+     * HU10: informe tecnico de una OST atendida (o null si no tiene).
+     * Tiene una implementacion por defecto para que los repositorios falsos
+     * de las pruebas no tengan que cambiar.
+     */
+    suspend fun obtenerInforme(idOrden: String): Resultado<InformeTecnico?> = Resultado.Exito(null)
 }

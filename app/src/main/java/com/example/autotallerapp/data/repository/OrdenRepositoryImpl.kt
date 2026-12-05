@@ -362,6 +362,26 @@ class OrdenRepositoryImpl @Inject constructor(
         Resultado.Error("No se pudo registrar el aviso al cliente")
     }
 
+    // ---------- HU10: comprobante PDF con QR ----------
+
+    override suspend fun obtenerInforme(idOrden: String): Resultado<InformeTecnico?> = try {
+        val documento = firestore.collection(COLECCION_ORDENES).document(idOrden)
+            .collection(SUBCOLECCION_INFORME)
+            .document(DOCUMENTO_INFORME)
+            .get()
+            .await()
+        val informe = documento.toObject(InformeDto::class.java)?.let { dto ->
+            InformeTecnico(
+                idOrden = idOrden,
+                solucionAplicada = dto.solucionAplicada,
+                trabajos = dto.trabajos.map { it.aDominio() }
+            )
+        }
+        Resultado.Exito(informe)
+    } catch (_: Exception) {
+        Resultado.Error("No se pudo cargar el informe tecnico")
+    }
+
     /** Busca en la cadena de causas el motivo real del error para mostrar un mensaje claro. */
     private fun mensajeDeCierre(error: Throwable): String {
         var actual: Throwable? = error
