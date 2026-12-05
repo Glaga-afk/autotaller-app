@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ fun ListaOrdenesScreen(
     irADetalleOrden: (String) -> Unit,
     irACerrarOrden: (String) -> Unit,
     irAComprobante: (String) -> Unit,
+    irAEscanear: () -> Unit,
     viewModel: ListaOrdenesViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsState()
@@ -44,6 +46,10 @@ fun ListaOrdenesScreen(
                 fuenteTitulo = PlayfairDisplay,
                 iconoPantalla = Icons.Outlined.Description,
                 acciones = {
+                    // HU10: escanear el QR de un comprobante para abrir su OST
+                    IconButton(onClick = irAEscanear) {
+                        Icon(Icons.Outlined.QrCodeScanner, contentDescription = "Escanear QR")
+                    }
                     IconButton(onClick = { viewModel.cargarOrdenes() }) {
                         Icon(
                             imageVector = Icons.Default.Refresh,

@@ -58,4 +58,5 @@ object Rutas {
     const val COMPROBANTE = "comprobante/{ordenId}"
 
     fun rutaComprobante(ordenId: String) = "comprobante/$ordenId"
+    const val ESCANEAR_OST = "escanear_ost"
 }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -28,7 +29,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -40,6 +45,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.autotallerapp.ui.components.BarraSuperior
 import com.example.autotallerapp.ui.theme.PlayfairDisplay
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 /**
  * HU10: comprobante de la OST con su codigo QR.
@@ -151,6 +159,71 @@ fun ComprobanteScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * HU10: lee el QR de un comprobante con el escaner de Google (Play Services).
+ * El escaner abre su propia camara, asi que la app no necesita pedir permiso.
+ * Si el QR es de una OST de AutoTaller, abre su comprobante con el estado actual.
+ */
+@Composable
+fun EscanearOstScreen(
+    volver: () -> Unit,
+    alEncontrar: (String) -> Unit
+) {
+    val contexto = LocalContext.current
+    var mensaje by remember { mutableStateOf("Apunta la camara al QR del comprobante") }
+
+    // Solo QR: asi el escaner no se confunde con codigos de barras de otros productos
+    val escaner = remember {
+        GmsBarcodeScanning.getClient(
+            contexto,
+            GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+        )
+    }
+
+    fun escanear() {
+        escaner.startScan()
+            .addOnSuccessListener { codigo ->
+                val idOrden = CodigoQrOst.leer(codigo.rawValue.orEmpty())
+                if (idOrden != null) {
+                    alEncontrar(idOrden)
+                } else {
+                    mensaje = "Ese QR no es de una orden de AutoTaller"
+                }
+            }
+            .addOnCanceledListener { volver() }
+            .addOnFailureListener { mensaje = "No se pudo abrir el escaner. Revisa Google Play Services" }
+    }
+
+    // El escaner se abre apenas entra a la pantalla
+    LaunchedEffect(Unit) { escanear() }
+
+    Scaffold(
+        topBar = {
+            BarraSuperior(
+                titulo = "Escanear OST",
+                alVolver = volver,
+                fuenteTitulo = PlayfairDisplay,
+                iconoPantalla = Icons.Outlined.QrCodeScanner
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, modifier = Modifier.size(72.dp))
+            Spacer(Modifier.height(16.dp))
+            Text(mensaje, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = { escanear() }) { Text("Escanear de nuevo") }
         }
     }
 }
